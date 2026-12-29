@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>WhatsApp মেসেজ - DIU Transport</title><link rel="icon" href="data:,">
+<style>*{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#1c2b3a;font:17px/1.6 "Noto Sans Bengali",system-ui,Arial,sans-serif}header{background:#1f4e79;color:#fff;padding:20px}h1{max-width:560px;margin:auto;font-size:21px;line-height:1.4}main{max-width:560px;margin:auto;padding:18px 14px 40px}
+.b{display:block;width:100%;padding:13px;border:1px solid #1f4e79;border-radius:8px;background:#1f4e79;color:#fff;font:600 18px "Noto Sans Bengali",system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer;margin-bottom:10px}.w{background:#fff;color:#1f4e79}.b:focus-visible{outline:3px solid #9cc3e8}.ok{background:#1d6b35;border-color:#1d6b35}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:#fff;border:1px solid #d5dfe9;border-radius:10px;padding:16px;margin:8px 0 18px}img{display:block;width:100%;max-width:320px;margin:0 auto 12px;border-radius:10px}</style></head><body>
+<header><h1>WhatsApp গ্রুপে দেওয়ার মেসেজ</h1></header><main>
+<button class="b" id="c">মেসেজ কপি করুন</button><a class="b w" id="w" target="_blank" rel="noopener">WhatsApp-এ পাঠান</a>
+<pre id="m">*DIU Transport ব্যবহারকারী সকলের জন্য জরুরি*
+
+প্রিয় সহকর্মী,
+ট্রান্সপোর্ট ব্যবহারকারীদের তালিকা আপডেট করা হচ্ছে। আপনি বর্তমানে ইউনিভার্সিটির বাস ব্যবহার করলে অনুগ্রহ করে নিচের ফর্মটি পূরণ করুন। সময় লাগবে মাত্র ১ মিনিট।
+
+ফর্মের লিংক:
+https://hroffice8.github.io/diu-bus-form/
+
+১। এমপ্লয়ী আইডি দিন, আপনার নাম নিজে থেকেই চলে আসবে।
+২। আপনার রুট ও বাস সিলেক্ট করুন।
+৩। Submit চাপুন।
+
+*শেষ সময়: ৩০ ডিসেম্বর ২০২৬, সকাল ১০টা*
+
+সহযোগিতার জন্য ধন্যবাদ।</pre>
+<img src="qr.png" alt="ফর্মের QR কোড"><a class="b w" href="qr.png" download="Bus Form QR.png">QR ছবি ডাউনলোড করুন</a></main>
+<script>var t=document.getElementById('m').textContent,c=document.getElementById('c');document.getElementById('w').href='https://wa.me/?text='+encodeURIComponent(t);
+c.onclick=async function(){var ok=true;try{await navigator.clipboard.writeText(t)}catch(e){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}
+c.textContent=ok?'কপি হয়েছে ✓':'কপি হয়নি। মেসেজটি সিলেক্ট করে কপি করুন';c.classList.toggle('ok',ok);setTimeout(function(){c.textContent='মেসেজ কপি করুন';c.classList.remove('ok')},3000)}</script></body></html>
