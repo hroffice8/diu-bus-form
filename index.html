@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>DIU Transport - Bus Information</title><link rel="icon" href="data:,"><link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#1c2b3a;font:16px/1.5 system-ui,"Noto Sans Bengali",Arial,sans-serif}
+header{background:#1f4e79;color:#fff;padding:22px 20px 58px}header div,main{max-width:520px;margin:auto}
+h1{font-size:22px;line-height:1.3;margin:0 0 4px}header p{margin:0;color:#d6e4f1;font-size:15px}
+main{padding:0 14px 32px;margin-top:-38px}form,#done{background:#fff;border-radius:12px;padding:20px;border:1px solid #d5dfe9}
+label{display:block;font-weight:600;margin:18px 0 6px}label:first-child{margin-top:0}label small{font-weight:400;color:#52657a;font-size:14px}
+input,select{width:100%;height:48px;border:1px solid #9fb0c2;border-radius:8px;padding:0 12px;font:inherit;background:#fff;color:inherit}
+input:focus,select:focus,button:focus-visible{outline:3px solid #9cc3e8;outline-offset:1px;border-color:#1f4e79}
+#info{margin-top:10px;font-size:15px}#info.ok{background:#eaf4ec;border-radius:8px;padding:10px 12px}#info.ok b{display:block}
+#info.warn{color:#8a4b00}.err{color:#b3261e;margin:14px 0 0;font-size:15px}
+button{width:100%;height:50px;margin-top:22px;border:0;border-radius:8px;background:#1f4e79;color:#fff;font:600 17px system-ui,Arial,sans-serif;cursor:pointer}
+button:disabled{background:#8fa3b8}#done h2{margin:0 0 6px;font-size:20px;color:#1d6b35}#done button{background:#fff;color:#1f4e79;border:1px solid #1f4e79}
+[hidden]{display:none!important}
+</style></head><body>
+<header><div><h1>Employee Bus Information</h1><p>Daffodil International University, Transport</p></div></header>
+<main>
+<form id="f" novalidate>
+<label for="id">Employee ID <small>এমপ্লয়ী আইডি</small></label>
+<input id="id" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Example: 710000000">
+<div id="info" aria-live="polite"></div>
+<div id="man" hidden>
+<label for="name">Name</label><input id="name" maxlength="120" autocomplete="name">
+<label for="des">Designation</label><input id="des" maxlength="120">
+<label for="dep">Department</label><input id="dep" maxlength="120"></div>
+<label for="route">Route you use now <small>বর্তমান রুট</small></label><select id="route"></select>
+<label for="bus">Bus number <small>বাস নম্বর</small></label><select id="bus"></select>
+<p class="err" id="err" role="alert" hidden></p>
+<button id="go">Submit</button>
+</form>
+<div id="done" hidden><h2 id="dt"></h2><p id="dm"></p><button type="button" id="again">Change my answer</button></div>
+</main>
+<script>
+var ROUTES = [["Dhanmondi (R12)", "Rajanigandha-12"], ["Dhanmondi (R13)", "Rajanigandha-13"], ["Dhanmondi (R15)", "Rajanigandha-15"], ["Dhanmondi (R6)", "Rajanigandha-06"], ["Dhanmondi (R7)", "Rajanigandha-07"], ["Mohammadpur (R3)", "Rajanigandha-03"], ["Uttara (R10)", "Rajanigandha-10"], ["ECB - Uttara (R14)", "Rajanigandha-14"], ["Tongi College Gate (S7)", "Surjomukhi-07"], ["Mirpur 12 (R8)", "Rajanigandha-08"], ["Mirpur 14 (R9)", "Rajanigandha-09"], ["Mirpur Shewrapara (R11)", "Rajanigandha-11"], ["Mirpur 10 (S23)", "Surjomukhi-23"], ["Baipail (R5)", "Rajanigandha-05"], ["Savar (R4)", "Rajanigandha-04"], ["Mugda (S17)", "Surjomukhi-17"], ["Narayanganj (S24)", "Surjomukhi-24"], ["Dhanmondi - Staff (S3)", "Surjomukhi-03"], ["Other route", ""]];
+var API="https://script.google.com/macros/s/AKfycbx2cJM32fseSHGNjV1mEz9Ej_o0OvosuT_I8b3PZ6pbLpxHJT-R9omdhvKxN4ucYE-A/exec";
+var $=function(i){return document.getElementById(i)}, emp=null, found='', seq=0, timer;
+function opt(s,v,t){var o=document.createElement('option');o.value=v;o.textContent=t||v;s.appendChild(o)}
+opt($('route'),'','Choose your route');ROUTES.forEach(function(r){opt($('route'),r[0])});
+opt($('bus'),'','Choose your bus');
+[['Rajanigandha',15],['Surjomukhi',27]].forEach(function(b){for(var i=1;i<=b[1];i++)opt($('bus'),b[0]+'-'+('0'+i).slice(-2))});
+$('route').onchange=function(){var r=ROUTES.filter(function(x){return x[0]===$('route').value})[0];$('bus').value=r?r[1]:''};
+function num(){return $('id').value.replace(/[০-৯]/g,function(c){return '০১২৩৪৫৬৭৮৯'.indexOf(c)}).replace(/\s/g,'')}
+function info(c,t,b){var e=$('info');e.className=c;e.textContent='';if(b){var x=document.createElement('b');x.textContent=b;e.appendChild(x)}e.appendChild(document.createTextNode(t))}
+function find(){
+  var id=num();if(id===found)return;found=id;emp=null;$('man').hidden=true;info('','');
+  if(!/^\d{8,12}$/.test(id)){found='';return}
+  var n=++seq;info('','Finding your details… You can choose your route now.');
+  call('?id='+id).then(function(r){if(n!==seq)return;
+    if(r.name){emp=r;info('ok',r.designation+', '+r.department,r.name)}
+    else{$('man').hidden=false;info('warn','This ID is not in our list. Check the number, or write your details below.')}
+  }).catch(function(){if(n!==seq)return;$('man').hidden=false;info('warn','Could not find your details. Please write them below.')});
+}
+async function call(q,d){for(var i=0;;i++){try{var o={credentials:'omit'};if(d){o.method='POST';o.body=JSON.stringify(d)}return await (await fetch(API+q,o)).json()}catch(x){if(i)throw new Error('Could not submit. Please check your internet and try again.')}}}
+fetch(API+'?id=0',{credentials:'omit'}).catch(function(){});
+$('id').oninput=function(){clearTimeout(timer);seq++;if(num()!==found){emp=null;found='';$('man').hidden=true;info('','')}timer=setTimeout(find,num().length===9?0:400)};
+$('id').onblur=find;
+function err(t){$('err').hidden=!t;$('err').textContent=t||''}
+$('f').onsubmit=function(e){e.preventDefault();err('');
+  var d={id:num(),name:$('name').value.trim(),designation:$('des').value.trim(),department:$('dep').value.trim(),route:$('route').value,bus:$('bus').value};
+  if(!/^\d{6,12}$/.test(d.id))return err('Please enter your Employee ID.');
+  if(!emp&&!$('man').hidden&&!(d.name&&d.designation&&d.department))return err('Please fill in your name, designation and department.');
+  if(!d.route)return err('Please choose your route.');if(!d.bus)return err('Please choose your bus.');
+  $('go').disabled=true;$('go').textContent='Submitting…';
+  var back=function(){$('go').disabled=false;$('go').textContent='Submit'};
+  call('',d).then(function(r){back();if(!r.ok){var m=r.error||'Could not submit. Please try again.';if(/name, designation/.test(m))$('man').hidden=false;return err(m)}
+    $('f').hidden=true;$('done').hidden=false;$('dt').textContent=r.updated?'Your information is updated':'Thank you, your information is saved';
+    $('dm').textContent=r.name+': '+r.route+', '+r.bus}).catch(function(x){back();err(x.message)});
+};
+$('again').onclick=function(){$('done').hidden=true;$('f').hidden=false};
+</script></body></html>
